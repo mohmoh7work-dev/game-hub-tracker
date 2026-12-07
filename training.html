@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training Hub — Game Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Story+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Internal CSS: Game Switcher Tabs, Mechanic Cards, and Responsive Video Embeds -->
+  <style>
+    .game-tabs input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      padding: 0.65rem 1.35rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+      transition: background-color var(--duration-ui) var(--ease-out),
+                  color var(--duration-ui) var(--ease-out),
+                  border-color var(--duration-ui) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-white);
+      border-color: var(--accent-crimson);
+    }
+
+    #tab-rl:checked ~ .tab-bar label[for="tab-rl"],
+    #tab-apex:checked ~ .tab-bar label[for="tab-apex"],
+    #tab-more:checked ~ .tab-bar label[for="tab-more"] {
+      background-color: var(--accent-crimson);
+      border-color: var(--accent-crimson);
+      color: var(--text-white);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    #tab-rl:checked ~ .panel-rl,
+    #tab-apex:checked ~ .panel-apex,
+    #tab-more:checked ~ .panel-more {
+      display: block;
+    }
+
+    .mechanic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .mechanic-card {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .mechanic-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .mechanic-head h3 {
+      margin: 0;
+    }
+
+    .step-list {
+      margin: var(--space-3) 0 var(--space-4);
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .step-list strong {
+      color: var(--text-white);
+    }
+
+    .drill-note {
+      font-size: var(--text-xs);
+      color: var(--text-white);
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      margin: 0;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000000;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .upcoming-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+      margin-top: var(--space-5);
+    }
+
+    .upcoming-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+    }
+
+    .upcoming-card h3 {
+      font-size: var(--text-lg);
+      margin-bottom: var(--space-2);
+    }
+
+    .upcoming-card p {
+      font-size: var(--text-sm);
+      margin-bottom: 0;
+    }
+
+    .video-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .video-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-1);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .video-fallback:hover {
+      color: var(--accent-crimson);
+    }
+
+    .pro-settings-block {
+      margin-top: var(--space-8);
+      padding-top: var(--space-7);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2) var(--space-4);
+      margin: var(--space-3) 0 var(--space-4);
+      padding: var(--space-4);
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-block: 0.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .setting-item span {
+      color: var(--text-muted);
+    }
+
+    .setting-item strong {
+      color: var(--text-white);
+      text-align: right;
+    }
+
+    @media (max-width: 900px) {
+      .mechanic-card,
+      .upcoming-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Primary Navigation">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-rail" aria-hidden="true"></span>
+        Game Hub
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+      <label for="nav-toggle" class="nav-toggle-label">Menu &#9776;</label>
+      <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library &amp; Guides</a></li>
+          <li><a href="training.html" aria-current="page">Training</a></li>
+          <li><a href="support.html">Support</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Log In</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-header">
+      <div class="container">
+        <h1>Game Training Hub</h1>
+        <p>Step-by-step mechanical breakdowns paired with video tutorials. Pick a game below to drill core movement, shooting, and aim fundamentals.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container game-tabs">
+        <input type="radio" name="training-game" id="tab-rl" checked>
+        <input type="radio" name="training-game" id="tab-apex">
+        <input type="radio" name="training-game" id="tab-more">
+
+        <div class="tab-bar" role="tablist" aria-label="Select Game Training">
+          <label class="tab-btn" for="tab-rl" role="tab">Rocket League (3 + Pro Settings)</label>
+          <label class="tab-btn" for="tab-apex" role="tab">Apex Legends (3 + Pro Settings)</label>
+          <label class="tab-btn" for="tab-more" role="tab">Fall Guys &amp; More (Coming Soon)</label>
+        </div>
+
+        <!-- ROCKET LEAGUE PANEL -->
+        <div class="tab-panel panel-rl">
+          <h2>Rocket League — Core Mechanics</h2>
+          <p>Master these three foundational mechanics to generate consistent offense from any position on the field.</p>
+
+          <div class="mechanic-stack">
+            <!-- 1. Power Shots -->
+            <article class="crimson-panel mechanic-card">
+              <div>
+                <div class="mechanic-head">
+                  <h3>1. Power Shots</h3>
+                  <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Fundamental</span>
+                </div>
+                <p>A power shot uses the ball's upward bounce combined with the nose or front corner of your car to launch a fast, booming strike on net.</p>
+                <ol class="step-list">
+                  <li><strong>Time the bounce:</strong> Wait until the exact split-second the ball hits the turf and starts rising.</li>
+                  <li><strong>Hit with the nose or corner:</strong> Aim the front bumper or front corner of your car slightly below the ball's center.</li>
+                  <li><strong>Flip through contact:</strong> Execute a front or diagonal flip right as you make contact to transfer full momentum into the ball.</li>
+                </ol>
+                <p class="drill-note"><strong>Recommended Training Pack:</strong> <span style="color: #D91E2A;">D3AF-E29B-039D-EEDD</span> (Bounce Dribble &amp; Power Shots)</p>
+              </div>
+              <div class="video-col">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube.com/embed/Hb-lRYfHmwI" title="Rocket League Power Shot and Hook Shot Tutorial" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <a class="video-fallback" href="https://www.youtube.com/watch?v=Hb-lRYfHmwI" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+              </div>
+            </article>
+
+            <!-- 2. Hook Shots -->
+            <article class="crimson-panel mechanic-card">
+              <div>
+                <div class="mechanic-head">
+                  <h3>2. Hook Shots</h3>
+                  <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Fundamental</span>
+                </div>
+                <p>Hook shots create deceptive power and sharp angles when the ball is rolling across the ground, making them lethal in 1v1 and 2v2.</p>
+                <ol class="step-list">
+                  <li><strong>Roll the ball diagonally:</strong> Push the ball gently toward the center of the field at a slight angle.</li>
+                  <li><strong>Swing wide:</strong> Turn away from the ball briefly to create space for a curved approach.</li>
+                  <li><strong>Cut back and strike:</strong> Boost back into the side of the ball and flip through it toward the far post.</li>
+                </ol>
+                <p class="drill-note"><strong>Free Play Drill:</strong> Roll the ball from midfield, swing wide without losing supersonic, and aim strictly for top-corner placement.</p>
+              </div>
+              <div class="video-col">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube.com/embed/KOQhsU4lIaw" title="Rocket League Shooting Fundamentals Tutorial" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <a class="video-fallback" href="https://www.youtube.com/watch?v=KOQhsU4lIaw" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+              </div>
+            </article>
+
+            <!-- 3. Normal Air Dribbles -->
+            <article class="crimson-panel mechanic-card">
+              <div>
+                <div class="mechanic-head">
+                  <h3>3. Normal Air Dribbles (Wall-to-Air)</h3>
+                  <span class="status-pill" style="background-color: #2B2B33; color: #F7F7F8;">Intermediate</span>
+                </div>
+                <p>Control the ball through the air from the side wall to carry it past defenders without relying on complex flip resets.</p>
+                <ol class="step-list">
+                  <li><strong>Match the ball's speed:</strong> Roll the ball up the wall smoothly; tap brake briefly before contact if you are moving too fast.</li>
+                  <li><strong>Pop it off the wall:</strong> Hit the ball softly upward and toward the goal, then jump immediately after contact.</li>
+                  <li><strong>Feather your boost:</strong> Air roll your car upright, meet the underside of the ball, and tap boost in short bursts to carry it.</li>
+                </ol>
+                <p class="drill-note"><strong>Key Cue:</strong> Never boost into your first mid-air touch—match the ball's speed first so it sticks to your nose.</p>
+              </div>
+              <div class="video-col">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube.com/embed/wppsCx75r4A" title="Rocket League Bounce Dribbling and Air Dribbling Tutorial" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <a class="video-fallback" href="https://www.youtube.com/watch?v=wppsCx75r4A" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- ROCKET LEAGUE PRO SETTINGS -->
+          <div class="pro-settings-block">
+            <h2>Rocket League — Pro Settings</h2>
+            <p>Reference camera, sensitivity, and controller setups from top RLCS pros. Use them as a starting point and tweak to fit your comfort.</p>
+
+            <div class="mechanic-stack">
+              <!-- Wahvey -->
+              <article class="crimson-panel mechanic-card">
+                <div>
+                  <div class="mechanic-head">
+                    <h3>Wahvey</h3>
+                    <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">NRG &bull; DualSense</span>
+                  </div>
+                  <p>Tight, responsive 1v1 and 3v3 camera setup with a slightly closer distance (260) and lower height (90) for crisp ground-to-air control.</p>
+                  <div class="settings-grid">
+                    <div class="setting-item"><span>FOV</span><strong>110</strong></div>
+                    <div class="setting-item"><span>Distance</span><strong>260</strong></div>
+                    <div class="setting-item"><span>Height</span><strong>90</strong></div>
+                    <div class="setting-item"><span>Angle</span><strong>-3.0&deg;</strong></div>
+                    <div class="setting-item"><span>Stiffness</span><strong>0.45</strong></div>
+                    <div class="setting-item"><span>Swivel Speed</span><strong>5.40</strong></div>
+                    <div class="setting-item"><span>Transition</span><strong>1.40</strong></div>
+                    <div class="setting-item"><span>Camera Shake</span><strong>Off</strong></div>
+                  </div>
+                  <p class="drill-note"><strong>Hardware:</strong> Sony DualSense (White) &bull; Ball Cam: Toggle</p>
+                </div>
+                <div class="video-col">
+                  <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/u8Hm2-Omo8c" title="Wahvey Rocket League Gameplay" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  </div>
+                  <a class="video-fallback" href="https://www.youtube.com/watch?v=u8Hm2-Omo8c" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+                </div>
+              </article>
+
+              <!-- Arsenal -->
+              <article class="crimson-panel mechanic-card">
+                <div>
+                  <div class="mechanic-head">
+                    <h3>Arsenal</h3>
+                    <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Pro &amp; Creator</span>
+                  </div>
+                  <p>Balanced 270 distance and 0.35 stiffness built for fast recoveries, mechanical aerial reads, and consistent midfield awareness.</p>
+                  <div class="settings-grid">
+                    <div class="setting-item"><span>FOV</span><strong>110</strong></div>
+                    <div class="setting-item"><span>Distance</span><strong>270</strong></div>
+                    <div class="setting-item"><span>Height</span><strong>100</strong></div>
+                    <div class="setting-item"><span>Angle</span><strong>-3.0&deg;</strong></div>
+                    <div class="setting-item"><span>Stiffness</span><strong>0.35</strong></div>
+                    <div class="setting-item"><span>Swivel Speed</span><strong>4.20</strong></div>
+                    <div class="setting-item"><span>Transition</span><strong>1.30</strong></div>
+                    <div class="setting-item"><span>Deadzone / Dodge</span><strong>0.05 / 0.75</strong></div>
+                  </div>
+                  <p class="drill-note"><strong>Sensitivity:</strong> Steering 1.20 &bull; Aerial 1.20 &bull; Camera Shake: Off</p>
+                </div>
+                <div class="video-col">
+                  <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/1IbXWEkKvPI" title="Arsenal Rocket League Settings and Car Designs 2026" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  </div>
+                  <a class="video-fallback" href="https://www.youtube.com/watch?v=1IbXWEkKvPI" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+                </div>
+              </article>
+
+              <!-- ApparentlyJack -->
+              <article class="crimson-panel mechanic-card">
+                <div>
+                  <div class="mechanic-head">
+                    <h3>ApparentlyJack</h3>
+                    <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Dignitas &bull; RLCS</span>
+                  </div>
+                  <p>One of the most widely copied pro layouts—combines 110 FOV / 270 distance with fast swivel speed and R1 Boost + L1 Air Roll binds.</p>
+                  <div class="settings-grid">
+                    <div class="setting-item"><span>FOV</span><strong>110</strong></div>
+                    <div class="setting-item"><span>Distance</span><strong>270</strong></div>
+                    <div class="setting-item"><span>Height</span><strong>100</strong></div>
+                    <div class="setting-item"><span>Angle</span><strong>-3.0&deg;</strong></div>
+                    <div class="setting-item"><span>Stiffness</span><strong>0.35</strong></div>
+                    <div class="setting-item"><span>Swivel Speed</span><strong>7.00</strong></div>
+                    <div class="setting-item"><span>Steer / Aerial</span><strong>1.40 / 1.64</strong></div>
+                    <div class="setting-item"><span>Deadzone / Dodge</span><strong>0.05 / 0.70</strong></div>
+                  </div>
+                  <p class="drill-note"><strong>Keybinds:</strong> Boost R1 &bull; Powerslide &amp; Air Roll L1 &bull; Air Roll L/R: Square / Circle</p>
+                </div>
+                <div class="video-col">
+                  <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/LUYwvNHAHL4" title="ApparentlyJack Rocket League Settings 2026" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  </div>
+                  <a class="video-fallback" href="https://www.youtube.com/watch?v=LUYwvNHAHL4" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- APEX LEGENDS PANEL -->
+        <div class="tab-panel panel-apex">
+          <h2>Apex Legends — Movement &amp; Aim</h2>
+          <p>Sharpen your lurch movement tech and lock in consistent tracking to win more close- and mid-range gunfights.</p>
+
+          <div class="mechanic-stack">
+            <!-- 1. Tap Strafe -->
+            <article class="crimson-panel mechanic-card">
+              <div>
+                <div class="mechanic-head">
+                  <h3>1. Tap Strafe</h3>
+                  <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Movement Tech (MnK)</span>
+                </div>
+                <p>Tap strafing lets you redirect your momentum up to 90&deg; or 180&deg; mid-air without losing speed, perfect for snapping around corners or escaping fire.</p>
+                <ol class="step-list">
+                  <li><strong>Set your keybind:</strong> Bind <em>Move Forward</em> secondary input to <strong>Mouse Wheel Up</strong> in Apex settings.</li>
+                  <li><strong>Slide-jump and release W:</strong> Build speed, slide-jump, and immediately take your finger off the W key.</li>
+                  <li><strong>Strafe + scroll + turn:</strong> Hold <strong>A</strong> (left) or <strong>D</strong> (right), scroll Mouse Wheel Up rapidly, and smoothly turn your mouse in the same direction.</li>
+                </ol>
+                <p class="drill-note"><strong>Firing Range Drill:</strong> Practice 90&deg; and 180&deg; tap strafes around the jump pads and weapon racks until your turns feel fluid.</p>
+              </div>
+              <div class="video-col">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube.com/embed/o7BgIz9Y190" title="How To Tap Strafe in Apex Legends Updated Guide" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <a class="video-fallback" href="https://www.youtube.com/watch?v=o7BgIz9Y190" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+              </div>
+            </article>
+
+            <!-- 2. Ras Strafe -->
+            <article class="crimson-panel mechanic-card">
+              <div>
+                <div class="mechanic-head">
+                  <h3>2. Ras Strafe</h3>
+                  <span class="status-pill" style="background-color: #2B2B33; color: #F7F7F8;">Advanced Lurch</span>
+                </div>
+                <p>Named after pro player Ras, this evasive lurch strafe whips your hitbox sideways mid-jump to break enemy tracking in close-quarters duels.</p>
+                <ol class="step-list">
+                  <li><strong>Start with a slide-jump:</strong> Jump out of a slide while holding a directional strafe key (<strong>A</strong> or <strong>D</strong>).</li>
+                  <li><strong>Roll your lurch keys:</strong> Right after jumping, quickly roll your fingers from <strong>A &rarr; S &rarr; D</strong> (or <strong>D &rarr; S &rarr; A</strong>) while flicking your mouse slightly to redirect momentum.</li>
+                  <li><strong>Chain with tap strafe:</strong> Add a quick scroll-wheel forward input at the end to snap back into cover or toward your target.</li>
+                </ol>
+                <p class="drill-note"><strong>Combat Tip:</strong> Use Ras Strafing between shotgun pumps or wingman shots—avoid spamming it during full-auto sprays.</p>
+              </div>
+              <div class="video-col">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube.com/embed/d3S6zRzb3SQ" title="How to Utilize RAS Strafing in Apex Legends" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <a class="video-fallback" href="https://www.youtube.com/watch?v=d3S6zRzb3SQ" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+              </div>
+            </article>
+
+            <!-- 3. How to Fix Your Aim -->
+            <article class="crimson-panel mechanic-card">
+              <div>
+                <div class="mechanic-head">
+                  <h3>3. How to Fix Your Aim</h3>
+                  <span class="status-pill" style="background-color: #183A28; color: #D5F5E3;">Core Consistency</span>
+                </div>
+                <p>Consistent aim in Apex comes from syncing your strafe movement with your crosshair and abusing recoil smoothing rather than fighting raw weapon kick.</p>
+                <ol class="step-list">
+                  <li><strong>Use Recoil Smoothing:</strong> Strafe left or right while tracking a target—when your crosshair moves smoothly above a certain speed, horizontal recoil nearly disappears.</li>
+                  <li><strong>Match your strafe to your gun:</strong> Hipfire up close for max strafe speed, and use quick crouch/ADS transitions (flash ADS) at mid-range to tighten hipfire bloom.</li>
+                  <li><strong>Lock in one sensitivity:</strong> Stop changing DPI/ALC every session; spend 10 minutes in the Firing Range tracking moving dummies with zero-attachment R-301 and R-99.</li>
+                </ol>
+                <p class="drill-note"><strong>Daily Warm-Up:</strong> 5 minutes one-clipping moving dummies at mid-range + 5 minutes close-range hipfire strafing before queueing ranked.</p>
+              </div>
+              <div class="video-col">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube.com/embed/MqWdHnx3Jsg" title="How To Strafe and Aim Like a Pro in Apex Legends" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <a class="video-fallback" href="https://www.youtube.com/watch?v=MqWdHnx3Jsg" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- APEX LEGENDS PRO SETTINGS -->
+          <div class="pro-settings-block">
+            <h2>Apex Legends — Pro Settings</h2>
+            <p>High-tempo MnK movement configuration built around scroll-wheel jump/tap-strafe binds, max FOV, and zero-clutter video settings.</p>
+
+            <div class="mechanic-stack">
+              <!-- Leamonhead -->
+              <article class="crimson-panel mechanic-card">
+                <div>
+                  <div class="mechanic-head">
+                    <h3>Leamonhead</h3>
+                    <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">MnK Movement &bull; Octane</span>
+                  </div>
+                  <p>Known for chaining lurch strafes, superglides, and mantle jumps while keeping clean mid-range tracking on 800 DPI.</p>
+                  <div class="settings-grid">
+                    <div class="setting-item"><span>DPI / Polling</span><strong>800 / 4000 Hz</strong></div>
+                    <div class="setting-item"><span>In-Game Sens</span><strong>1.4 (1120 eDPI)</strong></div>
+                    <div class="setting-item"><span>ADS Multiplier</span><strong>0.9 &ndash; 1.0</strong></div>
+                    <div class="setting-item"><span>FOV</span><strong>120 (Scaling Off)</strong></div>
+                    <div class="setting-item"><span>Jump</span><strong>Space / MW Down</strong></div>
+                    <div class="setting-item"><span>Crouch / Sprint</span><strong>V / L-Shift</strong></div>
+                    <div class="setting-item"><span>Tactical / Melee</span><strong>Q / B</strong></div>
+                    <div class="setting-item"><span>Video / V-Sync</span><strong>Low / Disabled</strong></div>
+                  </div>
+                  <p class="drill-note"><strong>Video &amp; Gear:</strong> Fullscreen 16:9, Anti-Aliasing None, Texture Streaming Very Low &bull; Wooting 60HE+ &amp; Razer Viper V3 Pro</p>
+                </div>
+                <div class="video-col">
+                  <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/QrUt7X-is2s" title="Leamonhead Ultimate Apex Legends Movement Guide" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  </div>
+                  <a class="video-fallback" href="https://www.youtube.com/watch?v=QrUt7X-is2s" target="_blank" rel="noopener noreferrer">Open on YouTube &nearr;</a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMING SOON PANEL -->
+        <div class="tab-panel panel-more">
+          <h2>Upcoming Training Modules</h2>
+          <p>More competitive and party games are queued next for the Training Hub.</p>
+          <div class="upcoming-grid">
+            <article class="upcoming-card">
+              <h3>Fall Guys</h3>
+              <p>Dive-grab timing, body-blocking recovery, coyote-time jumps, and Hex-A-Gone tile pacing.</p>
+            </article>
+            <article class="upcoming-card">
+              <h3>Rainbow Six Siege</h3>
+              <p>Crosshair placement at head level, quick-peeking mechanics, and recoil control drills.</p>
+            </article>
+            <article class="upcoming-card">
+              <h3>Fortnite</h3>
+              <p>Piece control fundamentals, right-hand peeks, and clean edit-course warm-ups.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">&copy; 2026 Game Hub &mdash; Built by Moh for players who finish what they start.</p>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="library.html">Library &amp; Guides</a></li>
+        <li><a href="training.html">Training</a></li>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Log In</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

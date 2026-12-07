@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Game Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Story+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Internal CSS: Centered Contact Directory -->
+  <style>
+    .contact-wrap {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+
+    .contact-list {
+      list-style: none;
+      margin: var(--space-5) 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .contact-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .contact-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .contact-value {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .contact-value:hover {
+      color: var(--accent-crimson);
+    }
+
+    .response-note {
+      margin-top: var(--space-5);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Primary Navigation">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-rail" aria-hidden="true"></span>
+        Game Hub
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+      <label for="nav-toggle" class="nav-toggle-label">Menu &#9776;</label>
+      <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library &amp; Guides</a></li>
+          <li><a href="training.html">Training</a></li>
+          <li><a href="support.html">Support</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html" aria-current="page">Contact</a></li>
+          <li><a href="login.html">Log In</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-header">
+      <div class="container">
+        <h1>Contact</h1>
+        <p>Have a guide suggestion, bug report, or feedback on Game Hub? Reach out directly through any channel below.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container contact-wrap">
+        <div class="crimson-panel">
+          <h2>Direct Channels</h2>
+          <ul class="contact-list">
+            <li class="contact-row">
+              <div>
+                <span class="contact-label">Email</span>
+                <a class="contact-value" href="mailto:contact@gamehub-tracker.dev">contact@gamehub-tracker.dev</a>
+              </div>
+              <a class="btn btn-ghost" href="mailto:contact@gamehub-tracker.dev">Send Email</a>
+            </li>
+
+            <li class="contact-row">
+              <div>
+                <span class="contact-label">Discord Community &amp; Support</span>
+                <span class="contact-value">@mo.m.o.h.7</span>
+              </div>
+              <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Active Daily</span>
+            </li>
+
+            <li class="contact-row">
+              <div>
+                <span class="contact-label">GitHub Repository</span>
+                <a class="contact-value" href="https://github.com" target="_blank" rel="noopener noreferrer">github.com/game-hub-tracker &nearr;</a>
+              </div>
+              <a class="btn btn-ghost" href="https://github.com" target="_blank" rel="noopener noreferrer">View Repo</a>
+            </li>
+
+            <li class="contact-row">
+              <div>
+                <span class="contact-label">Location &amp; Time Zone</span>
+                <span class="contact-value">Amman, Jordan (GMT+3)</span>
+              </div>
+              <span style="font-size: 0.8125rem; color: #A4A4AE;">Solo Maintainer</span>
+            </li>
+          </ul>
+        </div>
+        <p class="response-note">Typical response time: within 24 hours for guide requests and bug reports.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">&copy; 2026 Game Hub &mdash; Built by Moh for players who finish what they start.</p>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="library.html">Library &amp; Guides</a></li>
+        <li><a href="training.html">Training</a></li>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Log In</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

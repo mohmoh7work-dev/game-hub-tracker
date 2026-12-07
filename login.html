@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — Game Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Story+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Internal CSS: Split Auth Workbench, Pure-CSS Sign In / Register Switcher, Dark Inputs -->
+  <style>
+    .auth-section {
+      padding-block: var(--space-7) var(--space-8);
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: var(--space-7);
+      align-items: start;
+    }
+
+    .perk-list {
+      list-style: none;
+      margin: var(--space-5) 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .perk-list li {
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--border-strong);
+    }
+
+    .perk-list strong {
+      display: block;
+      color: var(--text-white);
+      font-size: var(--text-base);
+      margin-bottom: var(--space-1);
+    }
+
+    .perk-list span {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Pure-CSS Auth Mode Switcher */
+    .auth-tabs input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .auth-tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+      margin-bottom: var(--space-5);
+      padding: var(--space-1);
+      background-color: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .auth-tab-btn {
+      text-align: center;
+      cursor: pointer;
+      padding: 0.6rem var(--space-3);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 4px;
+      transition: background-color var(--duration-ui) var(--ease-out),
+                  color var(--duration-ui) var(--ease-out);
+    }
+
+    .auth-tab-btn:hover {
+      color: var(--text-white);
+    }
+
+    #auth-signin:checked ~ .auth-tab-bar label[for="auth-signin"],
+    #auth-signup:checked ~ .auth-tab-bar label[for="auth-signup"] {
+      background-color: var(--accent-crimson);
+      color: var(--text-white);
+    }
+
+    .auth-form {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    #auth-signin:checked ~ .form-signin,
+    #auth-signup:checked ~ .form-signup {
+      display: flex;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .field-group label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      color: var(--text-white);
+      background-color: var(--bg-void);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--duration-ui) var(--ease-out);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-crimson);
+      outline: none;
+    }
+
+    .form-row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .remember-label input[type="checkbox"] {
+      accent-color: var(--accent-crimson);
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .forgot-link {
+      color: var(--text-muted);
+      text-decoration: underline;
+    }
+
+    .forgot-link:hover {
+      color: var(--accent-crimson);
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: var(--space-2);
+    }
+
+    .auth-footnote {
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-subtle);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 860px) {
+      .auth-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Primary Navigation">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-rail" aria-hidden="true"></span>
+        Game Hub
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+      <label for="nav-toggle" class="nav-toggle-label">Menu &#9776;</label>
+      <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library &amp; Guides</a></li>
+          <li><a href="training.html">Training</a></li>
+          <li><a href="support.html">Support</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html" aria-current="page">Log In</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-header">
+      <div class="container">
+        <h1>Player Access</h1>
+        <p>Sign in to your Game Hub command log to keep your active playthroughs, completion times, and training drills synced.</p>
+      </div>
+    </section>
+
+    <section class="auth-section">
+      <div class="container auth-grid">
+        <!-- Left Column: Player Value Context -->
+        <div>
+          <h2>Pick up right where you logged off</h2>
+          <p class="lead">
+            One account keeps your active 3-game rotation, backlog queue, and training checklists organized across desktop and mobile.
+          </p>
+          <ul class="perk-list">
+            <li>
+              <strong>Active Session Sync</strong>
+              <span>Track exact hours played, completion percentages, and platform tags in one place.</span>
+            </li>
+            <li>
+              <strong>Saved Training Drills</strong>
+              <span>Bookmark Rocket League packs, Apex movement warm-ups, and pro sensitivity presets.</span>
+            </li>
+            <li>
+              <strong>Zero Social Noise</strong>
+              <span>No forced feeds or pop-ups—just your games and your progress.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right Column: Crimson Rail Auth Panel -->
+        <div class="crimson-panel auth-tabs">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span style="font-size: 0.8125rem; color: #A4A4AE;">Game Hub Account</span>
+            <span class="status-pill" style="background-color: #3D1216; color: #F7F7F8;">Player Portal</span>
+          </div>
+
+          <input type="radio" name="auth-mode" id="auth-signin" checked>
+          <input type="radio" name="auth-mode" id="auth-signup">
+
+          <div class="auth-tab-bar" role="tablist" aria-label="Authentication Mode">
+            <label class="auth-tab-btn" for="auth-signin" role="tab">Sign In</label>
+            <label class="auth-tab-btn" for="auth-signup" role="tab">Create Account</label>
+          </div>
+
+          <!-- Sign In Form -->
+          <form class="auth-form form-signin" action="index.html" method="get">
+            <div class="field-group">
+              <label for="login-email">Email or Gamer Tag</label>
+              <input class="field-input" type="email" id="login-email" name="email" placeholder="player@example.com" required autocomplete="email">
+            </div>
+
+            <div class="field-group">
+              <label for="login-password">Password</label>
+              <input class="field-input" type="password" id="login-password" name="password" placeholder="Enter your password" minlength="8" required autocomplete="current-password">
+            </div>
+
+            <div class="form-row-between">
+              <label class="remember-label">
+                <input type="checkbox" name="remember" checked>
+                <span>Keep me signed in</span>
+              </label>
+              <a class="forgot-link" href="support.html">Need help signing in?</a>
+            </div>
+
+            <button class="btn btn-primary btn-full" type="submit">Sign In to Game Hub</button>
+          </form>
+
+          <!-- Create Account Form -->
+          <form class="auth-form form-signup" action="index.html" method="get">
+            <div class="field-group">
+              <label for="reg-tag">Gamer Tag</label>
+              <input class="field-input" type="text" id="reg-tag" name="gamertag" placeholder="e.g. MohRL" minlength="3" required autocomplete="username">
+            </div>
+
+            <div class="field-group">
+              <label for="reg-email">Email Address</label>
+              <input class="field-input" type="email" id="reg-email" name="email" placeholder="player@example.com" required autocomplete="email">
+            </div>
+
+            <div class="field-group">
+              <label for="reg-platform">Primary Platform</label>
+              <select class="field-input" id="reg-platform" name="platform" required>
+                <option value="">-- Select Platform --</option>
+                <option value="pc">PC (Steam / Epic)</option>
+                <option value="playstation">PlayStation</option>
+                <option value="xbox">Xbox</option>
+                <option value="switch">Nintendo Switch</option>
+                <option value="multi">Multi-Platform</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-password">Password (min. 8 characters)</label>
+              <input class="field-input" type="password" id="reg-password" name="password" placeholder="Create a strong password" minlength="8" required autocomplete="new-password">
+            </div>
+
+            <button class="btn btn-primary btn-full" type="submit">Create Free Account</button>
+          </form>
+
+          <p class="auth-footnote">
+            Front-end Phase 1 interface using native HTML5 validation. Interactive JavaScript authentication &amp; tracker tools are planned for Phase 2.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">&copy; 2026 Game Hub &mdash; Built by Moh for players who finish what they start.</p>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="library.html">Library &amp; Guides</a></li>
+        <li><a href="training.html">Training</a></li>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Log In</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

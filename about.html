@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Game Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Story+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Internal CSS: Page-specific Editorial Mission & Numbered Roadmap -->
+  <style>
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--space-7);
+      align-items: start;
+    }
+
+    .dev-meta {
+      list-style: none;
+      margin: var(--space-4) 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+    }
+
+    .dev-meta li {
+      display: flex;
+      justify-content: space-between;
+      padding-block: var(--space-2);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dev-meta li:last-child {
+      border-bottom: none;
+    }
+
+    .roadmap-list {
+      list-style: none;
+      counter-reset: step;
+      margin: var(--space-5) 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+    }
+
+    .roadmap-list li {
+      counter-increment: step;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+    }
+
+    .roadmap-list li::before {
+      content: "0" counter(step);
+      display: block;
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      color: var(--accent-crimson);
+      margin-bottom: var(--space-2);
+    }
+
+    .roadmap-list h3 {
+      font-size: var(--text-lg);
+      margin-bottom: var(--space-2);
+    }
+
+    .roadmap-list p {
+      font-size: var(--text-sm);
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 820px) {
+      .about-grid,
+      .roadmap-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Primary Navigation">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-rail" aria-hidden="true"></span>
+        Game Hub
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+      <label for="nav-toggle" class="nav-toggle-label">Menu &#9776;</label>
+      <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="library.html">Library &amp; Guides</a></li>
+          <li><a href="training.html">Training</a></li>
+          <li><a href="support.html">Support</a></li>
+          <li><a href="about.html" aria-current="page">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Log In</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-header">
+      <div class="container">
+        <h1>About Game Hub</h1>
+        <p>A solo-built web platform designed to turn overwhelming game libraries into finished playthroughs.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container about-grid">
+        <div>
+          <h2>Mission &amp; Objectives</h2>
+          <p class="lead">
+            Most game trackers drown players in pop-ups, ads, and social noise. Game Hub strips the
+            experience down to what matters: what you are playing, how long it takes, and how to finish it.
+          </p>
+          <p>
+            Built as part of the Web Programming (1301236) course project, Game Hub focuses on clean
+            semantic HTML, responsive CSS architecture, and high-contrast readability across desktop
+            and mobile screens.
+          </p>
+          <p>
+            Whether you are pushing ranked ladders or chipping away at an 80-hour RPG, every page is
+            structured to give you immediate clarity without clutter.
+          </p>
+        </div>
+
+        <aside class="crimson-panel" aria-label="Solo Developer Profile">
+          <h3>Solo Developer</h3>
+          <p style="font-size: 0.9375rem;">
+            Designed and engineered from scratch by <strong>Moh (Mohammad Amer)</strong>, a computer
+            science student and competitive PC gamer based in Jordan.
+          </p>
+          <ul class="dev-meta">
+            <li><span>Role</span><strong>Design &amp; Front-End</strong></li>
+            <li><span>Stack</span><strong>HTML5, CSS3, JS</strong></li>
+            <li><span>Course</span><strong>Web Programming 1301236</strong></li>
+            <li><span>Hosting</span><strong>GitHub Pages</strong></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Numbered 3-Step Roadmap (Real Sequence) -->
+    <section class="section">
+      <div class="container">
+        <h2>Project Roadmap</h2>
+        <ol class="roadmap-list">
+          <li>
+            <h3>Phase 1: Core Architecture</h3>
+            <p>Five responsive HTML5 pages, unified crimson-black design tokens, external/internal/inline CSS, and interactive library filtering.</p>
+          </li>
+          <li>
+            <h3>Phase 2: JS Playtime Calculator</h3>
+            <p>Dedicated JavaScript validation and backlog calculation workbench with custom error reporting and formatted session summaries.</p>
+          </li>
+          <li>
+            <h3>Public Launch</h3>
+            <p>Full cross-device verification, GitHub repository publishing, and live GitHub Pages deployment.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">&copy; 2026 Game Hub &mdash; Built by Moh for players who finish what they start.</p>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="library.html">Library &amp; Guides</a></li>
+        <li><a href="training.html">Training</a></li>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Log In</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
